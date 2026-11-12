@@ -1,8 +1,7 @@
 
 # 6 bits
-tags = {
-    "EF":0x000000,
-    "CS":0x000001,
-    "AF":0x000002,
-    "DF":0x000003,
+TAGS = {
+    "EF":0x000000, # Real-time traffic
+    "AF":0x000001, # Priority over DF/Best Effort
+    "DF":0x000002, # Best Effort
 }
