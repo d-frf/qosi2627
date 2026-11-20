@@ -1,0 +1,52 @@
+{
+  "inicio_utc": "2026-11-19T13:02:50.809822+00:00",
+  "fim_utc": "2026-11-19T13:03:54.625746+00:00",
+  "sentido": "eth0 -> eth1",
+  "protocolo": "UDP/IPv4",
+  "unidade_bytes": "pacote IP, incluindo cabecalho",
+  "fila": 12,
+  "outros_pacotes": {
+    "invalidos": 0,
+    "sem_politica": 0
+  },
+  "clientes": {
+    "10.0.1.20": {
+      "pacotes_aceites": 18309,
+      "pacotes_descartados": 6693,
+      "bytes_aceites": 22481060,
+      "bytes_descartados": 8219004
+    },
+    "10.0.0.20": {
+      "pacotes_aceites": 0,
+      "pacotes_descartados": 0,
+      "bytes_aceites": 0,
+      "bytes_descartados": 0
+    },
+    "10.0.2.20": {
+      "pacotes_aceites": 0,
+      "pacotes_descartados": 0,
+      "bytes_aceites": 0,
+      "bytes_descartados": 0
+    },
+    "10.0.3.20": {
+      "pacotes_aceites": 0,
+      "pacotes_descartados": 0,
+      "bytes_aceites": 0,
+      "bytes_descartados": 0
+    },
+    "10.0.4.20": {
+      "pacotes_aceites": 0,
+      "pacotes_descartados": 0,
+      "bytes_aceites": 0,
+      "bytes_descartados": 0
+    },
+    "10.0.5.20": {
+      "pacotes_aceites": 0,
+      "pacotes_descartados": 0,
+      "bytes_aceites": 0,
+      "bytes_descartados": 0
+    }
+  },
+  "taxa_mbps_por_cliente": 6,
+  "burst_bytes_por_cliente": 75000
+}
