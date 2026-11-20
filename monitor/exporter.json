@@ -1,0 +1,7 @@
+{
+  "node": "monitor",
+  "interfaces": ["eth0", "eth1", "eth2", "eth3"],
+  "bandwidth_bps": {},
+  "interval_seconds": 5,
+  "results_dir": "results"
+}
