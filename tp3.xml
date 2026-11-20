@@ -14,7 +14,7 @@
         <service name="DefaultRoute"/>
       </services>
     </device>
-    <device id="3" name="n3" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
+    <device id="3" name="c1" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
       <position x="226.0" y="249.0" lat="47.57690303817838" lon="-122.12927892993682" alt="2.0"/>
       <services>
         <service name="zebra"/>
@@ -23,7 +23,7 @@
         <service name="OSPFv2"/>
       </services>
     </device>
-    <device id="4" name="n4" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
+    <device id="4" name="c2" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
       <position x="486.0" y="156.0" lat="47.577748406245334" lon="-122.12577550032876" alt="2.0"/>
       <services>
         <service name="zebra"/>
@@ -32,7 +32,7 @@
         <service name="OSPFv2"/>
       </services>
     </device>
-    <device id="5" name="n5" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
+    <device id="5" name="c3" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
       <position x="733.0" y="209.0" lat="47.577266639019726" lon="-122.12244724220109" alt="2.0"/>
       <services>
         <service name="zebra"/>
@@ -41,38 +41,38 @@
         <service name="OSPFv2"/>
       </services>
     </device>
-    <device id="7" name="n7" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
+    <device id="7" name="n3" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
       <position x="343.0" y="47.0" lat="47.57873919660674" lon="-122.1277023866132" alt="2.0"/>
       <services>
         <service name="DefaultRoute"/>
       </services>
     </device>
-    <device id="8" name="n8" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
+    <device id="8" name="n4" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
       <position x="598.0" y="47.0" lat="47.57873919660674" lon="-122.12426633065144" alt="2.0"/>
       <services>
         <service name="DefaultRoute"/>
       </services>
     </device>
-    <device id="9" name="n9" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
+    <device id="9" name="n5" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
       <position x="865.0" y="110.0" lat="47.57816654024411" lon="-122.12066857793852" alt="2.0"/>
       <services>
         <service name="DefaultRoute"/>
       </services>
     </device>
-    <device id="10" name="n10" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
+    <device id="10" name="n6" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
       <position x="888.0" y="303.0" lat="47.5764121730374" lon="-122.1203586591655" alt="2.0"/>
       <services>
         <service name="DefaultRoute"/>
       </services>
     </device>
     <device id="11" name="Video" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
-      <position x="281.0" y="670.0" lat="47.57307598618531" lon="-122.12853781982741" alt="2.0"/>
+      <position x="209.0" y="618.0" lat="47.57354870133413" lon="-122.12950800033427" alt="2.0"/>
       <services>
         <service name="DefaultRoute"/>
       </services>
     </device>
-    <device id="12" name="n12" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
-      <position x="568.0" y="359.0" lat="47.57590312284553" lon="-122.12467057252928" alt="2.0"/>
+    <device id="12" name="policer" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
+      <position x="472.34661865234375" y="385.47808837890625" lat="47.57566243048007" lon="-122.12595947594592" alt="2.0"/>
       <services>
         <service name="zebra"/>
         <service name="IPForward"/>
@@ -80,8 +80,8 @@
         <service name="OSPFv2"/>
       </services>
     </device>
-    <device id="13" name="n13" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
-      <position x="373.0" y="437.0" lat="47.57519408040267" lon="-122.12729814473533" alt="2.0"/>
+    <device id="14" name="monitor" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
+      <position x="469.0" y="538.0" lat="47.57427594707692" lon="-122.1260045707262" alt="2.0"/>
       <services>
         <service name="zebra"/>
         <service name="IPForward"/>
@@ -89,28 +89,19 @@
         <service name="OSPFv2"/>
       </services>
     </device>
-    <device id="14" name="n14" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
-      <position x="557.0" y="548.0" lat="47.57418504191141" lon="-122.12481879455116" alt="2.0"/>
-      <services>
-        <service name="zebra"/>
-        <service name="IPForward"/>
-        <service name="OSPFv3"/>
-        <service name="OSPFv2"/>
-      </services>
-    </device>
-    <device id="15" name="n15" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
-      <position x="550.0" y="698.0" lat="47.57282144549155" lon="-122.12491311765599" alt="2.0"/>
+    <device id="15" name="Dados" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
+      <position x="480.0" y="694.0" lat="47.57285780852355" lon="-122.12585634870432" alt="2.0"/>
       <services>
         <service name="DefaultRoute"/>
       </services>
     </device>
-    <device id="16" name="n16" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
-      <position x="889.0" y="700.0" lat="47.57280326396608" lon="-122.12034518443625" alt="2.0"/>
+    <device id="16" name="VoIP" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
+      <position x="744.3303833007812" y="644.3829956054688" lat="47.573308862604065" lon="-122.12229456835367" alt="2.0"/>
       <services>
         <service name="DefaultRoute"/>
       </services>
     </device>
-    <device id="6" name="n6" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
+    <device id="6" name="firewall" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
       <position x="466.0" y="256.0" lat="47.57683940777155" lon="-122.12604499491398" alt="2.0"/>
       <services>
         <service name="zebra"/>
@@ -151,16 +142,6 @@
       <iface2 id="0" name="eth0" mac="00:00:00:aa:00:0b" ip4="10.0.5.20" ip4_mask="24" ip6="2001:0:0:5::14" ip6_mask="64"/>
       <options delay="0" bandwidth="0" loss="0.0" dup="0" jitter="0" unidirectional="0" buffer="0"/>
     </link>
-    <link node1="12" node2="13">
-      <iface1 id="1" name="eth1" mac="00:00:00:aa:00:10" ip4="10.0.7.1" ip4_mask="24" ip6="2001:0:0:7::1" ip6_mask="64"/>
-      <iface2 id="0" name="eth0" mac="00:00:00:aa:00:11" ip4="10.0.7.2" ip4_mask="24" ip6="2001:0:0:7::2" ip6_mask="64"/>
-      <options delay="0" bandwidth="0" loss="0.0" dup="0" jitter="0" unidirectional="0" buffer="0"/>
-    </link>
-    <link node1="13" node2="14">
-      <iface1 id="1" name="eth1" mac="00:00:00:aa:00:12" ip4="10.0.8.1" ip4_mask="24" ip6="2001:0:0:8::1" ip6_mask="64"/>
-      <iface2 id="0" name="eth0" mac="00:00:00:aa:00:13" ip4="10.0.8.2" ip4_mask="24" ip6="2001:0:0:8::2" ip6_mask="64"/>
-      <options delay="0" bandwidth="0" loss="0.0" dup="0" jitter="0" unidirectional="0" buffer="0"/>
-    </link>
     <link node1="11" node2="14">
       <iface1 id="0" name="eth0" mac="00:00:00:aa:00:14" ip4="10.0.9.20" ip4_mask="24" ip6="2001:0:0:9::14" ip6_mask="64"/>
       <iface2 id="1" name="eth1" mac="00:00:00:aa:00:15" ip4="10.0.9.1" ip4_mask="24" ip6="2001:0:0:9::1" ip6_mask="64"/>
@@ -194,6 +175,11 @@
     <link node1="6" node2="12">
       <iface1 id="3" name="eth3" ip4="10.0.14.1" ip4_mask="24" ip6="2001:0:0:e::1" ip6_mask="64"/>
       <iface2 id="0" name="eth0" ip4="10.0.14.2" ip4_mask="24" ip6="2001:0:0:e::2" ip6_mask="64"/>
+      <options delay="0" bandwidth="0" loss="0.0" dup="0" jitter="0" unidirectional="0" buffer="0"/>
+    </link>
+    <link node1="12" node2="14">
+      <iface1 id="1" name="eth1" ip4="10.0.7.1" ip4_mask="24" ip6="2001:0:0:7::1" ip6_mask="64"/>
+      <iface2 id="0" name="eth0" ip4="10.0.7.2" ip4_mask="24" ip6="2001:0:0:7::2" ip6_mask="64"/>
       <options delay="0" bandwidth="0" loss="0.0" dup="0" jitter="0" unidirectional="0" buffer="0"/>
     </link>
   </links>
