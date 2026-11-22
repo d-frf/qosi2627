@@ -29,3 +29,11 @@ def step_debug(text,filepath: str = None):
     print(f'[DEBUG] - {text}')
     if filepath != None:
         log_on(text,filepath)
+
+def step_info(text,filepath : str = None):
+    print(f'[INFO] - {text}')
+    if filepath != None:
+        log_on(text,filepath)
+
+def byte_and(t):
+    return t & 0b11111111
