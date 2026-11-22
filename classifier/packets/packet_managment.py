@@ -27,30 +27,47 @@ IP_PROTOCOL_CODES = {
     0x59: "OSPF"
 }
 
+def compute_ip_checksum(header_bytes):
+    """
+    RFC 1071
+    """
+    if len(header_bytes) % 2 != 0:
+        header_bytes += b'\x00'
+
+    s = 0
+    for i in range(0,len(header_bytes),2):
+        word = (header_bytes[i] << 8) + header_bytes[i+1]
+        s += word
+
+    while (s >> 16):
+        s = (s & 0xFFFF) + (s >> 16)
+
+    return ~s & 0xFFFF
+
 class PacketManager:
-    ETH_HEADER_LEN = 14
+    ETH_HEADER_LEN = 0
     IPV4_MIN_HEADER_LEN = 20
     ETHERTYPE_IPV4 = 0x0800
 
     def __init__(self, packet: bytes):
-        self.packet = packet
+        self.packet : bytearray = bytearray(packet)
         self._parse_packet()
 
     def _parse_packet(self):
-        min_len = self.ETH_HEADER_LEN + self.IPV4_MIN_HEADER_LEN
+        min_len = self.IPV4_MIN_HEADER_LEN
         if len(self.packet) < min_len:
             raise ValueError(f'Packet is too short ({len(self.packet)} bytes). Minimum required is {min_len} bytes.')
 
-        # 1. Parse Ethernet Header
-        self.eth_dest = self.packet[0:5]
-        self.eth_src = self.packet[6:11]
-        self.eth_type = (self.packet[12] << 8) | self.packet[13]
+        # # 1. Parse Ethernet Header
+        # self.eth_dest = self.packet[0:5]
+        # self.eth_src = self.packet[6:11]
+        # self.eth_type = (self.packet[12] << 8) | self.packet[13]
 
-        # Verify if it's an IPv4 packet
-        if self.eth_type != self.ETHERTYPE_IPV4:
-            if self.eth_type in ETHERNET_TYPES:
-                raise ValueError(f'Not an IPv4 packet (EtherType: {ETHERNET_TYPES[self.eth_type]})')
-            raise ValueError(f'Not an IPv4 packet (EtherType: 0x{self.eth_type:04x})')
+        # # Verify if it's an IPv4 packet
+        # if self.eth_type != self.ETHERTYPE_IPV4:
+        #     if self.eth_type in ETHERNET_TYPES:
+        #         raise ValueError(f'Not an IPv4 packet (EtherType: {ETHERNET_TYPES[self.eth_type]})')
+        #     raise ValueError(f'Not an IPv4 packet (EtherType: 0x{self.eth_type:04x})')
 
         # 2. Parse IPv4 Header (Offset by Ethernet header length)
         ip_offset = self.ETH_HEADER_LEN
@@ -74,10 +91,16 @@ class PacketManager:
     
     def get_tos(self):
         return bytes_and(self.tos)
-    
-    def set_tos(self,tag):
-        self.tos = tag
 
+    def set_tos(self,tos):
+
+        if self.tos == tos:
+            return
+            
+        self.tos = tos
+        self.packet[self.ETH_HEADER_LEN + 1] = self.tos
+        self.update_ip_checksum()
+    
     def get_ttl(self):
         return byte_and(self.ttl)
 
@@ -93,6 +116,23 @@ class PacketManager:
     def get_dest_addr(self):
         return translate_ip(self.dest_addr)
 
+    def get_packet(self):
+        return self.packet
+
+    def update_ip_checksum(self):
+
+        self.packet[self.ETH_HEADER_LEN + 10] = 0x00
+        self.packet[self.ETH_HEADER_LEN + 11] = 0x00
+
+        # ihl = number of 32-bit words
+        ihl = (self.packet[self.ETH_HEADER_LEN] & 0b00001111) * 4
+        ip_header = self.packet[self.ETH_HEADER_LEN:self.ETH_HEADER_LEN + ihl]
+
+        new_checksum = compute_ip_checksum(ip_header)
+
+        self.packet[self.ETH_HEADER_LEN + 10] = (new_checksum >> 8) & 0xFF
+        self.packet[self.ETH_HEADER_LEN + 11] = new_checksum & 0xFF
+
 
     def debug_packet(self):
         proto_name = IP_PROTOCOL_CODES.get(self.protocol,f"OTHER ({self.protocol})")
@@ -107,5 +147,5 @@ class PacketManager:
             f"LENGTH: {self.length}"
         )
 
-        print(debug_msg)
+        # print(debug_msg)
         return debug_msg

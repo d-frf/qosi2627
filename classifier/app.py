@@ -1,76 +1,58 @@
-import os
-import socket
-from classifier.packets.packet_capture import PacketCapture
-from classifier.packets.packet_managment import PacketManager,translate_ip
-from utils.utils import *
+from netfilterqueue import NetfilterQueue
 import traceback
+from classifier.tags import classify
+from classifier.packets.packet_managment import PacketManager
+from utils.utils import step_ok, step_info, step_fail, log_on
 
 CLASSIFIER_LOG_FILE = "classifier.log"
 CLASSIFIER_EXCEPTIONS_FILE = "exceptions_classifier.log"
 
-def debug_interfaces(p:dict):
-    for a in p:
-        print(f'{a} => {p[a]}')
+def modify_packet(nfpacket):
+    print("--- RAW PACKET HIT CALLBACK ---") # Add this
+    payload = nfpacket.get_payload()
+    print(f"Payload length: {len(payload)}") # Add this
 
-def grab_net_interfaces(condition : callable = None):
-    import socket
-    interfaces = socket.if_nameindex()
-    return list(filter(lambda x: x != 'lo', [p[1] for p in interfaces]))
-    # return list(filter(lambda x: x == 'eth2', [p[1] for p in interfaces]))
-
-
-def classify_packets(p):
-    from classifier.tags import classify
-
-    manager = None
+    # Get the raw packet payload as bytes
+    payload = nfpacket.get_payload()
     
     try:
-        manager = PacketManager(p)
-    except ValueError as e:
-        step_info(e,CLASSIFIER_LOG_FILE)
-        return
-
-    try:
+        manager = PacketManager(payload)
+        
+        # debug_msg = f"[NFQUEUE] Intercepted packet from {manager.get_src_addr()} to {manager.get_dest_addr()}"
+        # print(debug_msg)
+        
+        # Apply your classification rules (which calls set_tos)
         classify(manager)
-        step_ok(f'Packet processed')
-        manager.debug_packet()
+        
+        # IMPORTANT: If your PacketManager modifies fields in-place on self.packet,
+        # you need to make sure the modified bytes are updated back into nfpacket.
+        # (See note below on updating headers and recalculating checksums).
+        
+        step_ok(manager.debug_packet(),CLASSIFIER_LOG_FILE)
+        nfpacket.accept()  # Release the packet back to the kernel to resume routing
+        
+    except ValueError as e:
+        # Non-IPv4 or ignored packets pass through untouched
+        step_info(f"Packet from not processed")
+        step_info(traceback.format_exc())
+        step_info(f'{payload}')
+        nfpacket.accept()
     except Exception as e:
-        log_on(traceback.format_exc(),CLASSIFIER_EXCEPTIONS_FILE)
-        step_fail(f'Failed to classify packet for {manager.get_dest_addr()}',CLASSIFIER_LOG_FILE)
-    
+        log_on(traceback.format_exc(), CLASSIFIER_EXCEPTIONS_FILE)
+        # If something fails, still accept the packet so traffic doesn't stall completely
+        nfpacket.accept()
 
-def run(interfaces):
+def run_nfqueue():
+    nfqueue = NetfilterQueue()
+    nfqueue.bind(0, modify_packet)
+    
+    step_ok("Bound to NFQUEUE 0. Waiting for packets...", CLASSIFIER_LOG_FILE)
     
     try:
-        capture = PacketCapture(
-            interfaces=interfaces,
-            callback=classify_packets
-            )
-        ips = capture.ips
-        debug_interfaces(ips)
-    
-    except Exception as e:
-        log_on(e,CLASSIFIER_EXCEPTIONS_FILE)
-        raise Exception("Shutting down due to failure on packet capture setup")
-
-    step_ok("Host IP addresses found",CLASSIFIER_LOG_FILE)
-
-    
-    step_ok('Capturing packets...',CLASSIFIER_LOG_FILE)
-    
-    capture.run()
-
-def server():
-    step_info("\n\nStarting classifier",CLASSIFIER_LOG_FILE)
-
-    interfaces = grab_net_interfaces()
-    step_ok('Interfaces loaded',CLASSIFIER_LOG_FILE)
-
-    try:
-        run(interfaces)
-    except Exception as e:
-        step_fail(e)
-        log_on(traceback.format_exc(),CLASSIFIER_EXCEPTIONS_FILE)
+        nfqueue.run()
+    except KeyboardInterrupt:
+        print("\n[INFO] Unbinding and shutting down NFQUEUE...")
+        nfqueue.unbind()
 
 if __name__ == '__main__':
-    server()
+    run_nfqueue()

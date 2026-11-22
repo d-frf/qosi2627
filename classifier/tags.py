@@ -49,13 +49,14 @@ class BestEffortTraffic(Classifier):
 
 def classify(p : PacketManager):
 
+    src_addr = p.get_src_addr()
     dest_addr = p.get_dest_addr()
     c = None
     
-    if dest_addr == IP_LIST['video']:
+    if dest_addr == IP_LIST['video'] or src_addr == IP_LIST['video']:
         c = PriorityTraffic()
     
-    elif dest_addr == IP_LIST['voip']:
+    elif dest_addr == IP_LIST['voip'] or src_addr == IP_LIST['voip']:
         c = RealTimeTraffic()
     
     else:
