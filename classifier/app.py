@@ -1,17 +1,13 @@
 from netfilterqueue import NetfilterQueue
 import traceback
 from classifier.tags import classify
-from classifier.packets.packet_managment import PacketManager
+from utils.packets.packet_managment import PacketManager
 from utils.utils import step_ok, step_info, step_fail, log_on
 
 CLASSIFIER_LOG_FILE = "classifier.log"
 CLASSIFIER_EXCEPTIONS_FILE = "exceptions_classifier.log"
 
 def modify_packet(nfpacket):
-    print("--- RAW PACKET HIT CALLBACK ---") # Add this
-    payload = nfpacket.get_payload()
-    print(f"Payload length: {len(payload)}") # Add this
-
     # Get the raw packet payload as bytes
     payload = nfpacket.get_payload()
     
@@ -23,10 +19,6 @@ def modify_packet(nfpacket):
         
         # Apply your classification rules (which calls set_tos)
         classify(manager)
-        
-        # IMPORTANT: If your PacketManager modifies fields in-place on self.packet,
-        # you need to make sure the modified bytes are updated back into nfpacket.
-        # (See note below on updating headers and recalculating checksums).
         
         step_ok(manager.debug_packet(),CLASSIFIER_LOG_FILE)
         nfpacket.accept()  # Release the packet back to the kernel to resume routing

@@ -1,4 +1,4 @@
-from classifier.packets.packet_managment import PacketManager
+from utils.packets.packet_managment import PacketManager
 
 # 6 bits
 TAGS = {
