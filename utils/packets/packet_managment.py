@@ -49,9 +49,12 @@ class PacketManager:
     IPV4_MIN_HEADER_LEN = 20
     ETHERTYPE_IPV4 = 0x0800
 
-    def __init__(self, packet: bytes):
-        self.packet : bytearray = bytearray(packet)
-        self._parse_packet()
+    def __init__(self, packet: bytes = None):
+        if packet:
+            self.packet : bytearray = bytearray(packet)
+            self._parse_packet()
+        else:
+            self.packet = None
 
     def _parse_packet(self):
         min_len = self.IPV4_MIN_HEADER_LEN

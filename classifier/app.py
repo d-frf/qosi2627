@@ -19,8 +19,8 @@ def modify_packet(nfpacket):
         
         # Apply your classification rules (which calls set_tos)
         classify(manager)
-        
         step_ok(manager.debug_packet(),CLASSIFIER_LOG_FILE)
+        nfpacket.set_payload(bytes(manager.get_packet()))
         nfpacket.accept()  # Release the packet back to the kernel to resume routing
         
     except ValueError as e:
