@@ -14,12 +14,12 @@ from token_bucket import TokenBucket
 
 # Cada IP representa um cliente com contrato independente de 6 Mbit/s.
 IPS_CLIENTES = (
-    "10.0.1.20",  # n1
-    "10.0.0.20",  # n2
-    "10.0.2.20",  # n7
-    "10.0.3.20",  # n8
-    "10.0.4.20",  # n9
-    "10.0.5.20",  # n10
+    "10.0.0.20",  # n1
+    "10.0.1.20",  # n2
+    "10.0.3.20",  # n3
+    "10.0.4.20",  # n4
+    "10.0.6.20",  # n5
+    "10.0.7.20",  # n6
 )
 TAXA_MBPS = 6
 BURST_BYTES = 75_000
@@ -174,8 +174,8 @@ def main():
             endereco["local"] for endereco in interface["addr_info"]
         }
     if (
-        "10.0.14.2" not in enderecos.get("eth0", set())
-        or "10.0.7.1" not in enderecos.get("eth1", set())
+        "10.0.9.2" not in enderecos.get("eth0", set())
+        or "10.0.10.1" not in enderecos.get("eth1", set())
     ):
         raise RuntimeError("Interfaces diferentes das esperadas no n12.")
 

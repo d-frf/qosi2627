@@ -101,9 +101,9 @@ case "${1:-ajuda}" in
 
     servidor)
         case "${2:-}" in
-            voip|voz)   ip="10.0.11.20"; porta=5201 ;;
-            video)      ip="10.0.9.20";  porta=5202 ;;
-            dados|data) ip="10.0.10.20"; porta=5203 ;;
+            voip|voz)   ip="10.0.13.20"; porta=5201 ;;
+            video)      ip="10.0.11.20"; porta=5202 ;;
+            dados|data) ip="10.0.12.20"; porta=5203 ;;
             *) echo "Uso: bash monitor/monitor.sh servidor voip|video|dados" >&2; exit 2 ;;
         esac
         echo "Servidor iperf3 ($2) em ${ip}:${porta} (Ctrl+C para parar)..."
@@ -125,10 +125,10 @@ case "${1:-ajuda}" in
             esac
         done
         case "$classe" in
-            todas)          perfis=("voice VoIP 10.0.11.20" "video Video 10.0.9.20" "data Dados 10.0.10.20") ;;
-            voip|voz|voice) perfis=("voice VoIP 10.0.11.20") ;;
-            video)          perfis=("video Video 10.0.9.20") ;;
-            dados|data)     perfis=("data Dados 10.0.10.20") ;;
+            todas)          perfis=("voice VoIP 10.0.13.20" "video Video 10.0.11.20" "data Dados 10.0.12.20") ;;
+            voip|voz|voice) perfis=("voice VoIP 10.0.13.20") ;;
+            video)          perfis=("video Video 10.0.11.20") ;;
+            dados|data)     perfis=("data Dados 10.0.12.20") ;;
             *) echo "Classe inválida: $classe" >&2; exit 2 ;;
         esac
         ultimo=$((inicio + repeticoes - 1))

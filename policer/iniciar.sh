@@ -24,8 +24,8 @@ fi
 POLICER_PID=""
 while read -r PID_CANDIDATO; do
     ENDERECOS=$(nsenter --target "$PID_CANDIDATO" --net ip -4 addr show 2>/dev/null) || continue
-    if grep -Fq 'inet 10.0.14.2/24 ' <<< "$ENDERECOS" &&
-       grep -Fq 'inet 10.0.7.1/24 ' <<< "$ENDERECOS"; then
+    if grep -Fq 'inet 10.0.9.2/24 ' <<< "$ENDERECOS" &&
+       grep -Fq 'inet 10.0.10.1/24 ' <<< "$ENDERECOS"; then
         if [ -n "$POLICER_PID" ]; then
             echo "Foram encontradas duas redes iguais. Fecha a sessão CORE duplicada."
             exit 1

@@ -19,12 +19,12 @@ no sentido firewall -> n12 -> monitor, entrando por eth0 e saindo por eth1.
 
 | Nó | IP de origem | Taxa |
 | --- | --- | --- |
-| n1 | 10.0.1.20 | 6 Mbit/s |
-| n2 | 10.0.0.20 | 6 Mbit/s |
-| n7 | 10.0.2.20 | 6 Mbit/s |
-| n8 | 10.0.3.20 | 6 Mbit/s |
-| n9 | 10.0.4.20 | 6 Mbit/s |
-| n10 | 10.0.5.20 | 6 Mbit/s |
+| n1 | 10.0.0.20 | 6 Mbit/s |
+| n2 | 10.0.1.20 | 6 Mbit/s |
+| n3 | 10.0.3.20 | 6 Mbit/s |
+| n4 | 10.0.4.20 | 6 Mbit/s |
+| n5 | 10.0.6.20 | 6 Mbit/s |
+| n6 | 10.0.7.20 | 6 Mbit/s |
 
 Todos os serviços de um cliente consomem o seu balde, desde que sejam UDP
 e atravessem as interfaces selecionadas. Os seis limites somam 36 Mbit/s,
@@ -51,8 +51,8 @@ sudo docker build -t qos-policer:2 .
 sudo bash iniciar.sh
 ```
 
-O script de arranque identifica o namespace pelos IPs 10.0.14.2/24 e
-10.0.7.1/24. O Python confirma a correspondência com eth0 e eth1 antes de
+O script de arranque identifica o namespace pelos IPs 10.0.9.2/24 e
+10.0.10.1/24. O Python confirma a correspondência com eth0 e eth1 antes de
 instalar regras. Assim, o arranque acompanha mudanças de PID entre sessões.
 
 As permissões SYS_ADMIN, SYS_PTRACE e NET_ADMIN e a opção de AppArmor são
@@ -109,13 +109,13 @@ de o remover com `sudo docker rm qos-policer-n12` e iniciar de novo.
 No Video, inicie um servidor, se ainda não existir nessa porta.
 
 ```bash
-iperf3 -s -B 10.0.9.20 -p 5202
+iperf3 -s -B 10.0.11.20 -p 5202
 ```
 
 No n1, envie o mesmo tráfego já usado na validação anterior.
 
 ```bash
-iperf3 -c 10.0.9.20 -p 5202 -u -b 8M -l 1200 -t 30
+iperf3 -c 10.0.11.20 -p 5202 -u -b 8M -l 1200 -t 30
 ```
 
 Espere cerca de 5,86 Mbit/s de dados úteis, porque o limite IP também conta

@@ -102,7 +102,7 @@ class TestMonitor(unittest.TestCase):
                 self.assertIn(codigo, conn.resp)
 
     def test_probe_comando_ping_paralelo_com_dscp(self):
-        cmd = probe.comando_ping("10.0.11.20", "voice", 60, usar_tos=True)
+        cmd = probe.comando_ping("10.0.13.20", "voice", 60, usar_tos=True)
         self.assertIn("-Q", cmd)
         self.assertIn("0xb8", cmd)
         self.assertIn("58", cmd)
