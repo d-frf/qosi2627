@@ -2,7 +2,6 @@
 """Executa um ensaio iperf3 com medição de RTT (ping) em paralelo sob carga."""
 
 import argparse
-import ipaddress
 import json
 import os
 import subprocess
@@ -10,9 +9,9 @@ import time
 from pathlib import Path
 
 if __package__:
-    from .results import LABEL, parse_iperf, parse_ping, save_record
+    from .results import parse_iperf, parse_ping, save_record
 else:
-    from results import LABEL, parse_iperf, parse_ping, save_record
+    from results import parse_iperf, parse_ping, save_record
 
 # Perfis de tráfego definidos na Proposta da Fase 1 (Tabela 2).
 PROFILES = {
@@ -41,29 +40,22 @@ def comando_ping(destination, traffic_class, duration, usar_tos=True):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--destination", required=True, type=ipaddress.ip_address)
+    parser.add_argument("--destination", required=True)
     parser.add_argument("--traffic-class", required=True, choices=PROFILES)
     parser.add_argument("--scenario", default="isolated")
     parser.add_argument("--run", type=int, default=1)
     parser.add_argument("--flow", required=True, help="ex.: n1-VoIP")
     parser.add_argument("--duration", type=int, default=60)
     parser.add_argument("--directory", type=Path, default=Path(__file__).with_name("results"))
-    parser.add_argument(
-        "--sem-tos-ping",
-        action="store_true",
-        help="executa o ping paralelo sem marcar o campo ToS/DSCP",
-    )
+    parser.add_argument("--sem-tos-ping", action="store_true", help="não marca ToS/DSCP no ping")
     args = parser.parse_args()
-
-    if args.run < 1 or not 1 <= args.duration <= 3600 or not all(LABEL.fullmatch(s) for s in (args.flow, args.scenario)):
-        parser.error("parâmetros run/duration/flow/scenario inválidos")
 
     raw_dir = args.directory / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
     prefix = f"{args.scenario}--{args.traffic_class}--{args.run}--{args.flow}"
 
     iperf_cmd = [
-        "iperf3", "-c", str(args.destination),
+        "iperf3", "-c", args.destination,
         *PROFILES[args.traffic_class],
         "-t", str(args.duration), "-J", "--get-server-output",
     ]

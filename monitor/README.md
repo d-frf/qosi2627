@@ -6,12 +6,12 @@ Recolhe métricas em tempo real no router `monitor` (ID 14) com **Python + Prome
 
 | Ficheiro | Função |
 | --- | --- |
-| `exporter.py`, `exporter.json` | Recolhe `ip -s link`, `tc -s` e resultados de ensaios; expõe `/metrics` e `/healthz` na porta `9100`. |
+| `exporter.py`, `exporter.json` | Recolhe `ip -s link` e resultados de ensaios; expõe `/metrics` e `/healthz` na porta `9100`. |
 | `probe.py` | Executa `iperf3` e **`ping` em paralelo** (com o DSCP da classe) para medir o RTT real sob carga. |
-| `results.py` | Valida JSON `iperf3` (compatível com `iperf3 3.9` UDP) e `ping`; exporta CSV e tabela resumo. |
+| `results.py` | Lê JSON `iperf3` (compatível com `iperf3 3.9` UDP) e `ping`; exporta CSV e tabela resumo. |
 | `monitor.sh` | Comando único para gerir exportador, Prometheus/Grafana, servidores, ensaios e exportação. |
 | `compose.yaml`, `prometheus/`, `grafana/` | Stack Prometheus + Grafana com dashboard provisionado (7 painéis). |
-| `tests/test_monitor.py` | Testes unitários do exportador, importador, sonda e exportação segura. |
+| `tests/test_monitor.py` | Testes unitários do exportador, importador, sonda e script. |
 
 ## Pré-requisitos na VM Ubuntu
 
