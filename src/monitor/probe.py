@@ -38,6 +38,14 @@ def comando_ping(destination, traffic_class, duration, usar_tos=True):
     return cmd
 
 
+def comando_iperf(destination, traffic_class, duration, bitrate=None):
+    """Constrói o comando iperf3 (permite variar débito UDP em experiências de carga)."""
+    perfil = list(PROFILES[traffic_class])
+    if bitrate and "-b" in perfil:
+        perfil[perfil.index("-b") + 1] = bitrate
+    return ["iperf3", "-c", str(destination), *perfil, "-t", str(duration), "-J", "--get-server-output"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--destination", required=True)
@@ -46,6 +54,7 @@ def main():
     parser.add_argument("--run", type=int, default=1)
     parser.add_argument("--flow", required=True, help="ex.: n1-VoIP")
     parser.add_argument("--duration", type=int, default=60)
+    parser.add_argument("--bitrate", default=None, help="sobrescreve débito UDP (ex.: 8M em ensaios de carga)")
     parser.add_argument("--directory", type=Path, default=Path(__file__).with_name("results"))
     parser.add_argument("--sem-tos-ping", action="store_true", help="não marca ToS/DSCP no ping")
     args = parser.parse_args()
@@ -54,11 +63,7 @@ def main():
     raw_dir.mkdir(parents=True, exist_ok=True)
     prefix = f"{args.scenario}--{args.traffic_class}--{args.run}--{args.flow}"
 
-    iperf_cmd = [
-        "iperf3", "-c", args.destination,
-        *PROFILES[args.traffic_class],
-        "-t", str(args.duration), "-J", "--get-server-output",
-    ]
+    iperf_cmd = comando_iperf(args.destination, args.traffic_class, args.duration, bitrate=args.bitrate)
     ping_cmd = comando_ping(args.destination, args.traffic_class, args.duration, usar_tos=not args.sem_tos_ping)
     env_c = {**os.environ, "LC_ALL": "C"}
 

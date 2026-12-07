@@ -10,14 +10,14 @@ priv() { [ "$(id -u)" -eq 0 ] && "$@" || sudo "$@"; }
 
 ajuda() {
     cat <<'EOF'
-Uso: bash monitor/monitor.sh COMANDO [ARGS]
+Uso: bash src/monitor/monitor.sh COMANDO [ARGS]
 
 No router monitor (CORE):
   exportador start|stop|status       Inicia, para ou consulta o exportador Python (:9100).
 
 Na VM Ubuntu (fora do CORE):
   stack iniciar|parar|estado [IP]    Gere Prometheus + Grafana (IP por omissão: 172.31.250.14).
-  exportar                           Atualiza monitor/results/resumo.csv.
+  exportar                           Atualiza src/monitor/results/resumo.csv.
   resumo                             Imprime tabela comparativa média no terminal.
 
 Nos recetores CORE (VoIP, Video, Dados):
@@ -57,7 +57,7 @@ case "${1:-ajuda}" in
                     echo "Exportador inativo."; exit 1
                 fi
                 ;;
-            *) echo "Uso: bash monitor/monitor.sh exportador start|stop|status" >&2; exit 2 ;;
+            *) echo "Uso: bash src/monitor/monitor.sh exportador start|stop|status" >&2; exit 2 ;;
         esac
         ;;
 
@@ -79,7 +79,7 @@ case "${1:-ajuda}" in
                 curl --noproxy '*' -fsS --max-time 3 "http://${ip}:9100/healthz" || echo "indisponível"
                 priv docker compose -f "$DIR/compose.yaml" ps
                 ;;
-            *) echo "Uso: bash monitor/monitor.sh stack iniciar|parar|estado [IP]" >&2; exit 2 ;;
+            *) echo "Uso: bash src/monitor/monitor.sh stack iniciar|parar|estado [IP]" >&2; exit 2 ;;
         esac
         ;;
 
@@ -104,7 +104,7 @@ case "${1:-ajuda}" in
             voip|voz)   ip="10.0.13.20"; porta=5201 ;;
             video)      ip="10.0.11.20"; porta=5202 ;;
             dados|data) ip="10.0.12.20"; porta=5203 ;;
-            *) echo "Uso: bash monitor/monitor.sh servidor voip|video|dados" >&2; exit 2 ;;
+            *) echo "Uso: bash src/monitor/monitor.sh servidor voip|video|dados" >&2; exit 2 ;;
         esac
         echo "Servidor iperf3 ($2) em ${ip}:${porta} (Ctrl+C para parar)..."
         exec iperf3 -s -B "$ip" -p "$porta" -J
