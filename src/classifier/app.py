@@ -1,50 +1,77 @@
-from netfilterqueue import NetfilterQueue
+"""VNF de Classificação DiffServ (DSCP) via NFQUEUE para os routers c1, c2 e c3."""
+
+import argparse
+import signal
 import traceback
+
 from classifier.tags import classify
 from utils.packets.packet_managment import PacketManager
-from utils.utils import step_ok, step_info, step_fail, log_on
+from utils.utils import log_on, step_info, step_ok
 
 CLASSIFIER_LOG_FILE = "classifier.log"
 CLASSIFIER_EXCEPTIONS_FILE = "exceptions_classifier.log"
 
+CONTADORES = {"EF": 0, "AF31": 0, "DF": 0, "ignored": 0, "errors": 0}
+DEBUG_MODE = False
+
+
 def modify_packet(nfpacket):
-    # Get the raw packet payload as bytes
     payload = nfpacket.get_payload()
-    
     try:
         manager = PacketManager(payload)
-        
-        # debug_msg = f"[NFQUEUE] Intercepted packet from {manager.get_src_addr()} to {manager.get_dest_addr()}"
-        # print(debug_msg)
-        
-        # Apply your classification rules (which calls set_tos)
-        classify(manager)
-        step_ok(manager.debug_packet(),CLASSIFIER_LOG_FILE)
-        nfpacket.set_payload(bytes(manager.get_packet()))
-        nfpacket.accept()  # Release the packet back to the kernel to resume routing
-        
-    except ValueError as e:
-        # Non-IPv4 or ignored packets pass through untouched
-        step_info(f"Packet from not processed")
-        step_info(traceback.format_exc())
-        step_info(f'{payload}')
+        classe, alterado = classify(manager)
+
+        if classe is None:
+            CONTADORES["ignored"] += 1
+        else:
+            CONTADORES[classe] += 1
+
+        if alterado:
+            nfpacket.set_payload(bytes(manager.get_packet()))
+
+        if DEBUG_MODE:
+            print(manager.debug_packet(), flush=True)
+
         nfpacket.accept()
-    except Exception as e:
+    except ValueError:
+        CONTADORES["ignored"] += 1
+        nfpacket.accept()
+    except Exception:
+        CONTADORES["errors"] += 1
         log_on(traceback.format_exc(), CLASSIFIER_EXCEPTIONS_FILE)
-        # If something fails, still accept the packet so traffic doesn't stall completely
         nfpacket.accept()
 
-def run_nfqueue():
+
+def _parar(_sinal, _frame):
+    raise KeyboardInterrupt
+
+
+def run_nfqueue(queue_num=0, debug=False):
+    global DEBUG_MODE
+    DEBUG_MODE = debug
+
+    from netfilterqueue import NetfilterQueue
+
     nfqueue = NetfilterQueue()
-    nfqueue.bind(0, modify_packet)
-    
-    step_ok("Bound to NFQUEUE 0. Waiting for packets...", CLASSIFIER_LOG_FILE)
-    
+    nfqueue.bind(queue_num, modify_packet)
+    signal.signal(signal.SIGTERM, _parar)
+    step_ok(f"Classificador ativo na NFQUEUE {queue_num} (EF=46, AF31=26, DF=0).", CLASSIFIER_LOG_FILE)
+
     try:
         nfqueue.run()
     except KeyboardInterrupt:
-        print("\n[INFO] Unbinding and shutting down NFQUEUE...")
+        step_info(f"Classificador encerrado. Resumo: {CONTADORES}", CLASSIFIER_LOG_FILE)
+    finally:
         nfqueue.unbind()
 
-if __name__ == '__main__':
-    run_nfqueue()
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--queue-num", type=int, default=0)
+    parser.add_argument("--debug", action="store_true", help="imprime pacotes no terminal (não usar sob carga)")
+    args = parser.parse_args()
+    run_nfqueue(queue_num=args.queue_num, debug=args.debug)
+
+
+if __name__ == "__main__":
+    main()
