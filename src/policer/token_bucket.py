@@ -1,4 +1,4 @@
-"""Decide se um pacote cabe no limite de taxa de um cliente."""
+"""Algoritmo Token Bucket para limitação de débito por classe DiffServ."""
 
 from time import monotonic
 
@@ -8,13 +8,10 @@ class TokenBucket:
         if taxa_mbps <= 0 or burst_bytes <= 0:
             raise ValueError("A taxa e o burst devem ser positivos.")
 
-        # Os pacotes são medidos em bytes. A configuração usa Mbit/s decimais.
+        # Os pacotes são medidos em bytes; a taxa é fornecida em Mbit/s decimais.
         self.taxa_bytes_segundo = taxa_mbps * 1_000_000 / 8
         self.capacidade = burst_bytes
         self.saldo = float(burst_bytes)
-
-        # monotonic mede intervalos sem depender de ajustes na hora do sistema.
-        # Nos testes podemos fornecer um relógio controlado.
         self.relogio = relogio
         self.ultima_atualizacao = relogio()
 
@@ -23,9 +20,7 @@ class TokenBucket:
             raise ValueError("O tamanho do pacote deve ser positivo.")
 
         agora = self.relogio()
-        tempo_decorrido = agora - self.ultima_atualizacao
-
-        # Reconstitui o saldo apenas quando chega um pacote, sem threads.
+        tempo_decorrido = max(0.0, agora - self.ultima_atualizacao)
         credito = tempo_decorrido * self.taxa_bytes_segundo
         self.saldo = min(self.capacidade, self.saldo + credito)
         self.ultima_atualizacao = agora
