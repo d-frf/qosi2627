@@ -3,13 +3,14 @@
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 POLICER_DIR = Path(__file__).resolve().parent
 if str(POLICER_DIR) not in sys.path:
     sys.path.insert(0, str(POLICER_DIR))
 
-from policer import EstadoPolicer, classe_por_dscp, comandos_agendamento
+from policer import EstadoPolicer, classe_por_dscp, comandos_agendamento, pasta_resultados
 from token_bucket import TokenBucket
 
 
@@ -132,6 +133,12 @@ class TestesPolicerDSCPeHTB(unittest.TestCase):
         self.assertIn("classid 1:30 htb rate 2500kbit ceil 10000kbit prio 2", texto)
         self.assertIn("dsfield 0xb8 0xfc flowid 1:10", texto)
         self.assertIn("dsfield 0x68 0xfc flowid 1:20", texto)
+
+    def test_pasta_resultados_docker_e_direto(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            caminho_docker = Path(tmp)
+            self.assertEqual(pasta_resultados(caminho_docker), caminho_docker)
+            self.assertEqual(pasta_resultados(caminho_docker / "inexistente"), POLICER_DIR / "resultados")
 
     def test_sintaxe_scripts_shell(self):
         for script in ("iniciar.sh", "parar.sh"):

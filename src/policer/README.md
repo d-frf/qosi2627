@@ -1,6 +1,6 @@
 # VNF de Policiamento e Agendamento (`src/policer/`)
 
-Executa num **contentor Docker** ligado ao namespace de rede do router `policer` (ID 12, `eth0 = 10.0.9.2`, `eth1 = 10.0.10.1`), aplicando sobre tráfego **UDP e TCP** no sentido `eth0 -> eth1`:
+Executa no router `policer` (ID 12, `eth0 = 10.0.9.2`, `eth1 = 10.0.10.1`) — **em contentor Docker** (a partir do host) ou **diretamente em Python** dentro do nó no CORE — aplicando sobre tráfego **UDP e TCP** no sentido `eth0 -> eth1`:
 
 1. **Policiamento por classe DSCP** (Token Bucket em Python + `NFQUEUE 12` com `--queue-bypass`): lê os 6 bits DSCP (`dados[1] >> 2`, ignorando ECN e sem modificar o pacote) e descarta excedentes com baldes independentes por classe.
 2. **Agendamento prioritário (`tc` HTB + `pfifo`)** na saída `eth1` (gargalo de `10 Mbit/s`), garantindo prioridade máxima para VoIP (`EF`), intermédia para Vídeo (`AF31`) e menor prioridade para Dados (`DF`).
@@ -15,30 +15,46 @@ Executa num **contentor Docker** ligado ao namespace de rede do router `policer`
 
 *(Os filtros `tc u32` usam máscara `0xfc`, pelo que o `ping -Q 0xb8/0x68/0x00` atravessa a mesma fila HTB da respetiva classe sem consumir tokens do policer.)*
 
-## Utilização na VM Ubuntu (com a sessão CORE aberta)
+## Como executar (com a sessão CORE aberta)
 
-Construir a imagem Docker (sempre que alterar `policer.py`):
+O mesmo `policer.py` suporta **duas formas de execução** (escolhe a que for mais prática para o teu ambiente):
+
+### Opção A — Com Docker (no terminal normal do Linux/VM, fora do CORE)
+
+Executar na **pasta raiz `qosi2627`** (no host, onde há acesso à Internet para construir a imagem; o `iniciar.sh` deteta automaticamente o namespace do router `policer`):
 
 ```bash
+# 1. Construir a imagem Docker (1.ª vez ou sempre que alterar policer.py)
 sudo docker build -t qos-policer:3 src/policer
-```
 
-Iniciar, consultar logs e parar (envia `SIGTERM`, remove regras `iptables` e `tc` e grava CSV/JSON em `src/policer/resultados/`):
-
-```bash
+# 2. Iniciar o policer
 sudo bash src/policer/iniciar.sh
+
+# 3. Consultar logs
 sudo docker logs qos-policer-n12
+
+# 4. Parar (envia SIGTERM, remove regras iptables/tc e grava CSV/JSON em src/policer/resultados/)
 sudo bash src/policer/parar.sh
 ```
 
-Para consultar regras e filas no terminal do router `policer`:
+### Opção B — Sem Docker (diretamente no terminal do router `policer` no CORE)
+
+Útil quando o ambiente do CORE já tem `NetfilterQueue`, `iptables` e `iproute2` (`tc`) instalados e não se pretende usar Docker:
+
+```bash
+python3 /caminho/para/qosi2627/src/policer/policer.py
+```
+
+Para parar, usar `Ctrl+C` (ou `SIGTERM`): o script remove automaticamente as regras `iptables` e `tc` e grava os ficheiros CSV/JSON em `src/policer/resultados/`.
+
+### Verificação no router `policer` (válido para ambas as opções)
 
 ```bash
 iptables -t mangle -vnL QOS_POLICER
 tc -s class show dev eth1
 ```
 
-> **Nota:** para os ensaios de otimização (Fase 3), basta ajustar `POLITICAS` / `LINK_MBPS` no topo de `policer.py` e reconstruir a imagem com `docker build`. Se precisar de repetir o Baseline depois de encerrar o policer, reinicie a sessão no CORE.
+> **Nota:** para os ensaios de otimização (Fase 3), basta ajustar `POLITICAS` / `LINK_MBPS` no topo de `policer.py` (se usar a Opção A, reconstruir a imagem com `docker build`). Se precisar de repetir o Baseline depois de encerrar o policer, reinicie a sessão no CORE.
 
 ## Teste isolado sem classificador/firewall
 

@@ -203,6 +203,13 @@ def guardar_resultados(pasta, inicio, estado):
     print(f"Resultados guardados em {caminho_csv}", flush=True)
 
 
+def pasta_resultados(base_docker=Path("/resultados")):
+    """Usa /resultados no contentor Docker ou src/policer/resultados/ em execução direta."""
+    if base_docker.is_dir():
+        return base_docker
+    return Path(__file__).resolve().parent / "resultados"
+
+
 def parar(_sinal, _contexto):
     raise KeyboardInterrupt
 
@@ -212,7 +219,7 @@ def main():
 
     confirmar_interfaces()
     estado = EstadoPolicer()
-    pasta = Path("/resultados")
+    pasta = pasta_resultados()
     pasta.mkdir(parents=True, exist_ok=True)
     inicio = datetime.now(timezone.utc)
     fila = NetfilterQueue()
