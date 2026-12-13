@@ -1,61 +1,80 @@
-from netfilterqueue import NetfilterQueue
+"""VNF de Controlo de Acesso (Firewall) via NFQUEUE para o router firewall."""
+
+import argparse
+import signal
+import traceback
+
+from firewall.rules import verificar_pacote
 from utils.packets.packet_managment import PacketManager
-from utils.utils import step_debug,step_error,step_fail,step_info,step_ok
+from utils.utils import log_on, step_info, step_ok
 
 FIREWALL_LOG_FILE = "firewall.log"
 FIREWALL_EXCEPTIONS_FILE = "exceptions_firewall.log"
 
-def rules(manager : PacketManager):
-    from firewall.rules import check_for_p2p
+CONTADORES = {
+    "aceites": 0,
+    "p2p_bloqueado": 0,
+    "porta_nao_autorizada": 0,
+    "destino_nao_autorizado": 0,
+    "erros": 0,
+}
+DEBUG_MODE = False
 
-    return \
-        check_for_p2p(manager)
 
 def verify_packet(nfpacket):
-
     packet = nfpacket.get_payload()
-
-
     try:
-
         manager = PacketManager(packet)
+        permitido, motivo = verificar_pacote(manager)
 
-        if rules(manager): 
-
-            step_ok('LEGIT TRAFFIC',FIREWALL_LOG_FILE)
-
+        if permitido:
+            CONTADORES["aceites"] += 1
+            if DEBUG_MODE:
+                print(f"[ALLOW:{motivo}] {manager.debug_packet()}", flush=True)
             nfpacket.accept()
-            return
-        
-        step_ok("P2P DETECTED",FIREWALL_LOG_FILE)
-        nfpacket.drop()
-        
-
-    except ValueError as e:
-        # Non-IPv4 or ignored packets pass through untouched
-        step_info(f"Packet from not processed")
-        step_info(traceback.format_exc())
-        step_info(f'{payload}')
+        else:
+            CONTADORES[motivo] = CONTADORES.get(motivo, 0) + 1
+            if DEBUG_MODE:
+                print(f"[DROP:{motivo}] {manager.debug_packet()}", flush=True)
+            nfpacket.drop()
+    except ValueError:
         nfpacket.accept()
-    except Exception as e:
+    except Exception:
+        CONTADORES["erros"] += 1
         log_on(traceback.format_exc(), FIREWALL_EXCEPTIONS_FILE)
-        # If something fails, still accept the packet so traffic doesn't stall completely
         nfpacket.accept()
 
 
+def _parar(_sinal, _frame):
+    raise KeyboardInterrupt
 
 
-def run_nfqueue():
+def run_nfqueue(queue_num=0, debug=False):
+    global DEBUG_MODE
+    DEBUG_MODE = debug
+
+    from netfilterqueue import NetfilterQueue
+
     nfqueue = NetfilterQueue()
-    nfqueue.bind(0, verify_packet)
-    
-    step_ok("Bound to NFQUEUE 0. Waiting for packets...", FIREWALL_LOG_FILE)
-    
+    nfqueue.bind(queue_num, verify_packet)
+    signal.signal(signal.SIGTERM, _parar)
+    step_ok(f"Firewall ativa na NFQUEUE {queue_num} (P2P interno e portas não autorizadas bloqueados).", FIREWALL_LOG_FILE)
+
     try:
         nfqueue.run()
     except KeyboardInterrupt:
-        step_info("\n[INFO] Unbinding and shutting down NFQUEUE...",FIREWALL_LOG_FILE)
+        step_info(f"Firewall encerrada. Resumo: {CONTADORES}", FIREWALL_LOG_FILE)
+    finally:
         nfqueue.unbind()
 
-if __name__ == '__main__':
-    run_nfqueue()
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--queue-num", type=int, default=0)
+    parser.add_argument("--debug", action="store_true", help="imprime decisões por pacote (não usar sob carga)")
+    args = parser.parse_args()
+    run_nfqueue(queue_num=args.queue_num, debug=args.debug)
+
+
+if __name__ == "__main__":
+    main()
