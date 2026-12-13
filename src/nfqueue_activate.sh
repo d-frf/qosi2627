@@ -32,7 +32,16 @@ if [[ $EUID -ne 0 ]]; then
    exit 1
 fi
 
+qnum=0
+
+if [[ $# -eq 1 ]]; then
+    qnum=$1
+fi
+
 write_info "Enabling NFQUEUE for TCP traffic..."
-iptables -t mangle -A PREROUTING -p tcp -j NFQUEUE --queue-num 0
+iptables -t mangle -A PREROUTING -p tcp -j NFQUEUE --queue-num $qnum
+
+write_info "Enabling NFQUEUE for UDP traffic..."
+iptables -t mangle -A PREROUTING -p udp -j NFQUEUE --queue-num $qnum
 
 write_success "Packet queuing enabled on queue 0."

@@ -31,8 +31,28 @@ if [[ $EUID -ne 0 ]]; then
    exit 1
 fi
 
-write_info "Disabling NFQUEUE for TCP traffic..."
+for protocol in tcp udp; do
 
-iptables -t mangle -D PREROUTING -p tcp -j NFQUEUE --queue-num 0 2>/dev/null
+    write_info "Disabling NFQUEUE for ${protocol^^} traffic..."
+
+    while true; do
+
+        rule=$(iptables -t mangle -S PREROUTING | grep -E -- "-p ${protocol} -j NFQUEUE" | head -n 1)
+
+        [[ -z "$rule" ]] && break
+
+        read -r -a args <<< "${rule/-A PREROUTING/-D PREROUTING}"
+
+        iptables -t mangle "${args[@]}"
+
+    done
+
+done
+
+# write_info "Disabling NFQUEUE for TCP traffic..."
+# iptables -t mangle -D PREROUTING -p tcp -j NFQUEUE --queue-num 0 2>/dev/null || true
+
+# write_info "Disabling NFQUEUE for UDP traffic..."
+# iptables -t mangle -D PREROUTING -p udp -j NFQUEUE --queue-num 0 2>/dev/null || true
 
 write_success "Packet queuing disabled."
