@@ -55,12 +55,16 @@ def verificar_pacote(manager: PacketManager):
     
     # 2) Permite tráfego autorizado de clientes -> servidores nas portas definidas.
     if dest_ip in IPS_SERVIDORES:
+        if proto in (PROTO_ICMP,):
+            return True, "controlo_diagnostico"
         if (dest_ip, proto, dest_port) in SERVIDORES_AUTORIZADOS:
             return True, "fluxo_autorizado"
         return False, "porta_nao_autorizada"
 
     # 3) Permite respostas de retorno dos servidores -> clientes.
     if src_ip in IPS_SERVIDORES:
+        if proto in (PROTO_ICMP,):
+            return True, "controlo_diagnostico"
         if (src_ip, proto, src_port) in SERVIDORES_AUTORIZADOS:
             return True, "retorno_autorizado"
         return False, "porta_nao_autorizada"

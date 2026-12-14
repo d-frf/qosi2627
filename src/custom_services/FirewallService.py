@@ -17,6 +17,6 @@ class FirewallService(CoreService):
 set -euo pipefail
 
 cd /volume/qosi2627/src/
-./nfqueue_activate.sh
+./nfqueue_activate.sh tcp udp icmp
 python3 -m firewall.app > service_firewall.log 2>&1
 """

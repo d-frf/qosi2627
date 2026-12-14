@@ -20,8 +20,8 @@
         <service name="zebra"/>
         <service name="OSPFv2"/>
         <service name="IPForward"/>
-        <service name="OSPFv3"/>
         <service name="ClassifierService"/>
+        <service name="OSPFv3"/>
       </services>
     </device>
     <device id="4" name="c2" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
@@ -30,8 +30,8 @@
         <service name="zebra"/>
         <service name="OSPFv2"/>
         <service name="IPForward"/>
-        <service name="OSPFv3"/>
         <service name="ClassifierService"/>
+        <service name="OSPFv3"/>
       </services>
     </device>
     <device id="5" name="c3" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
@@ -40,8 +40,8 @@
         <service name="zebra"/>
         <service name="OSPFv2"/>
         <service name="IPForward"/>
-        <service name="OSPFv3"/>
         <service name="ClassifierService"/>
+        <service name="OSPFv3"/>
       </services>
     </device>
     <device id="7" name="n3" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
@@ -71,25 +71,26 @@
     <device id="11" name="Video" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
       <position x="209.0" y="618.0" lat="47.57354870133413" lon="-122.12950800033427" alt="2.0"/>
       <services>
-        <service name="DefaultRoute"/>
         <service name="VideoService"/>
+        <service name="DefaultRoute"/>
       </services>
     </device>
     <device id="12" name="policer" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
       <position x="469.5485534667969" y="403.1992492675781" lat="47.5755013401311" lon="-122.12599717911674" alt="2.0"/>
       <services>
-        <service name="zebra"/>
-        <service name="OSPFv2"/>
         <service name="IPForward"/>
         <service name="OSPFv3"/>
+        <service name="zebra"/>
+        <service name="PolicerService"/>
+        <service name="OSPFv2"/>
       </services>
     </device>
     <device id="14" name="monitor" icon="" canvas="1" type="router" class="" image="" compose="" compose_name="">
       <position x="469.0" y="538.0" lat="47.57427594707692" lon="-122.1260045707262" alt="2.0"/>
       <services>
-        <service name="MonitorService"/>
         <service name="zebra"/>
         <service name="OSPFv2"/>
+        <service name="MonitorService"/>
         <service name="IPForward"/>
         <service name="OSPFv3"/>
       </services>
@@ -97,8 +98,8 @@
     <device id="15" name="Dados" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
       <position x="480.0" y="694.0" lat="47.57285780852355" lon="-122.12585634870432" alt="2.0"/>
       <services>
-        <service name="DadosService"/>
         <service name="DefaultRoute"/>
+        <service name="DadosService"/>
       </services>
     </device>
     <device id="16" name="VoIP" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">

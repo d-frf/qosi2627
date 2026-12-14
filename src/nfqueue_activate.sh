@@ -38,10 +38,26 @@ if [[ $# -eq 1 ]]; then
     qnum=$1
 fi
 
-write_info "Enabling NFQUEUE for TCP traffic..."
-iptables -t mangle -A PREROUTING -p tcp -j NFQUEUE --queue-num $qnum
+if [[ $# -gt 0 ]]; then
+    protocols=("$@")
+else
+    protocols=("tcp" "udp")
+fi 
 
-write_info "Enabling NFQUEUE for UDP traffic..."
-iptables -t mangle -A PREROUTING -p udp -j NFQUEUE --queue-num $qnum
+for proto in "${protocols[@]}"; do
+
+    write_info "Enabling NFQUEUE for ${proto^^} traffic..."
+    iptables -t mangle -A PREROUTING -p "$proto" -j NFQUEUE --queue-num $qnum
+
+done
+
+# write_info "Enabling NFQUEUE for TCP traffic..."
+# iptables -t mangle -A PREROUTING -p tcp -j NFQUEUE --queue-num $qnum
+
+# write_info "Enabling NFQUEUE for UDP traffic..."
+# iptables -t mangle -A PREROUTING -p udp -j NFQUEUE --queue-num $qnum
+
+# write_info "Enabling NFQUEUE for ICMP traffic..."
+# iptables -t mangle -A PREROUTING -p icmp -j NFQUEUE --queue-num $qnum
 
 write_success "Packet queuing enabled on queue 0."

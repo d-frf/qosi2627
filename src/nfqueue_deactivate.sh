@@ -31,7 +31,7 @@ if [[ $EUID -ne 0 ]]; then
    exit 1
 fi
 
-for protocol in tcp udp; do
+for protocol in tcp udp icmp; do
 
     write_info "Disabling NFQUEUE for ${protocol^^} traffic..."
 
