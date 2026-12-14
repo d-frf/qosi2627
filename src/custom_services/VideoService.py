@@ -15,5 +15,6 @@ class VideoService(CoreService):
 
 set -euo pipefail
 
-/volume/qosi2627/src/monitor/start_video.sh
-        """
+cd /volume/qosi2627/src/monitor/
+./start_video.sh > service_video.log 2>&1
+"""

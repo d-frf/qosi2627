@@ -13,7 +13,9 @@ class MonitorService(CoreService):
     validation_mode: ServiceMode = ServiceMode.NON_BLOCKING
 
     def get_text_template(self, name: str) -> str:
-        return """#!/usr/bin/bash
+        return """
+#!/usr/bin/bash
+
 set -euo pipefail
 
 start_dir=/volume/qosi2627/src/monitor
@@ -21,5 +23,5 @@ start_file="$start_dir/monitor.sh"
 [ -f "$start_file" ]
 
 cd "$start_dir"
-bash "$start_file" exportador start
+bash "$start_file" exportador start > service_monitor.log 2>&1
 """

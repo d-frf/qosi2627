@@ -11,10 +11,12 @@ class FirewallService(CoreService):
     validation_mode: ServiceMode = ServiceMode.NON_BLOCKING
 
     def get_text_template(self, name: str) -> str:
-        return """#!/usr/bin/bash
+        return """
+#!/usr/bin/bash
+
 set -euo pipefail
 
 cd /volume/qosi2627/src/
 ./nfqueue_activate.sh
-python3 -m firewall.app
+python3 -m firewall.app > service_firewall.log 2>&1
 """

@@ -14,6 +14,6 @@ class VoipService(CoreService):
 #!/usr/bin/bash
 
 set -euo pipefail
-
-/volume/qosi2627/src/monitor/start_voip.sh
+cd /volume/qosi2627/src/monitor/
+./start_voip.sh > service_voip.log 2>&1
         """

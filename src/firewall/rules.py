@@ -41,7 +41,7 @@ def verificar_pacote(manager: PacketManager):
     proto = manager.get_protocol()
 
     # Mantém sempre encaminhamento dinâmico (OSPF) e diagnóstico (ICMP / ping).
-    if proto in (PROTO_ICMP, PROTO_OSPF):
+    if proto in (PROTO_OSPF,):
         return True, "controlo_diagnostico"
 
     # 1) Bloqueia comunicação P2P entre hosts internos do domínio.
@@ -52,7 +52,7 @@ def verificar_pacote(manager: PacketManager):
     dest_ip = manager.get_dest_addr()
     src_port = manager.get_src_port()
     dest_port = manager.get_dest_port()
-
+    
     # 2) Permite tráfego autorizado de clientes -> servidores nas portas definidas.
     if dest_ip in IPS_SERVIDORES:
         if (dest_ip, proto, dest_port) in SERVIDORES_AUTORIZADOS:

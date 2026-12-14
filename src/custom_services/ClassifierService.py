@@ -1,4 +1,3 @@
-from core.config import ConfigString, Configuration
 from core.services.base import CoreService, ServiceMode
 
 class ClassifierService(CoreService):
@@ -18,5 +17,5 @@ set -euo pipefail
 
 cd /volume/qosi2627/src/
 ./nfqueue_activate.sh
-python3 -m classifier.app
+python3 -m classifier.app > service_classifier.log 2>&1
 """

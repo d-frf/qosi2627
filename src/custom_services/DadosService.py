@@ -15,5 +15,6 @@ class DadosService(CoreService):
 
 set -euo pipefail
 
-/volume/qosi2627/src/monitor/start_dados.sh
+cd /volume/qosi2627/src/monitor/
+./start_dados.sh > service_dados.log 2>&1
         """
