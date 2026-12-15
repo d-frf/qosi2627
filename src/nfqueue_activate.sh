@@ -34,8 +34,10 @@ fi
 
 qnum=0
 
-if [[ $# -eq 1 ]]; then
-    qnum=$1
+
+if [[ $# -gt 0 && "$1" =~ ^[0-9]+$ ]]; then
+    qnum="$1"
+    shift
 fi
 
 if [[ $# -gt 0 ]]; then
