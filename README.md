@@ -1,105 +1,114 @@
-# Trabalho Prático 3 - Qualidade de Serviço na Internet
+# Trabalho Prático 3 — Qualidade de Serviço na Internet
 
-- Sistema modular de Virtual Network Functions (VNFs) para classificação,
- controlo de acessos, policiamento e monitorização de tráfego em tempo real
- sobre o emulador de redes CORE
-- Concebido para demonstrar uma implementação de políticas de Qualidade de
- Serviço (QoS) sob congestionamento e proteção de fluxos sensíveis (como VoIP)
- face a tráfego *best-effort*
-- O caso de estudo tomado pretende representar, de forma excessivamente
-  simplória, como um ISP
+Sistema modular de Funções de Rede Virtualizadas (VNFs) para classificação DiffServ, controlo de acessos, policiamento/agendamento e monitorização de tráfego em tempo real sobre o emulador de redes **CORE**.
+
+Concebido para demonstrar políticas de Qualidade de Serviço (QoS) sob congestionamento e proteger fluxos sensíveis (como VoIP e Vídeo) face a tráfego *best-effort* numa topologia em árvore representativa de uma rede de acesso e agregação.
+
 ---
 
 ## Visão Geral
 
-Este repositório implementa uma cadeia de serviços VNF (*Service Function
-Chaining*) composta por quatro módulos independentes em Python, interligados
-numa topologia em árvore no **CORE** (`tp3.xml`) com 15 nós (6 routers e 9
-hosts):
+Este repositório implementa uma cadeia de serviços VNF composta por quatro módulos independentes em Python, interligados na topologia **CORE** (`src/tp3.xml`) com 15 nós (6 *routers* e 9 *hosts*) e um enlace gargalo de `10 Mbit/s` entre `policer` e `monitor`:
 
-![Network topology](img/net_top.png)
+![Topologia de rede](img/net_top.png)
 
+Sequência da cadeia de VNFs:
+
+```text
+n1..n6 -> c1/c2/c3 (Classificador DSCP) -> firewall (Controlo de Acesso) -> policer (Token Bucket + tc HTB) -> monitor (Prometheus/Grafana) -> VoIP / Video / Dados
+```
+
+---
 
 ## Pré-requisitos
 
-- Recomenda-se a utilização de Sistemas Operativos com servidores X11
+- Sistema operativo Linux (com servidor X11 para a interface gráfica do CORE).
+- Emulador de redes **CORE** com encaminhamento `OSPFv2` (`zebra` e `ospfd`).
+- **Python 3** com o pacote `NetfilterQueue` (`src/requirements.txt`).
+- Utilitários de rede: `iptables`, `iproute2` (`tc`), `iperf3`, `iputils-ping`, `curl`.
+- **Docker** e **Docker Compose** (para a stack Prometheus/Grafana da monitorização e execução opcional do `policer` em contentor).
+
+---
 
 ## Quickstart
 
-Executar o script `start.sh`, que fará uma verificação das dependências
-instaladas, e executará o programa.
+### Arrancar o CORE
 
-Dentro do programa:
-1. Selecionar a respetiva topologia de rede
-2. Iniciar as VNFs
+- **Ambiente com CORE em contentor:** executar `./start.sh [diretoria_core]`, que verifica Docker, Docker Compose e X11 e inicia a interface gráfica do CORE.
+- **VM Ubuntu com CORE instalado localmente:** abrir diretamente `src/tp3.xml` no CORE e iniciar a sessão.
 
+### Iniciar as VNFs
+
+Os módulos podem ser arrancados manualmente nos respetivos nós CORE (ou através dos serviços personalizados em `src/custom_services/`):
+
+1. **Classificadores (`c1`, `c2`, `c3`):** ativar `NFQUEUE` com `src/nfqueue_activate.sh` e iniciar `python3 -m classifier.app` a partir de `src/`.
+2. **Firewall (`firewall`):** ativar `NFQUEUE` para TCP, UDP e ICMP com `src/nfqueue_activate.sh tcp udp icmp` e iniciar `python3 -m firewall.app` a partir de `src/`.
+3. **Policer (`policer`):** arrancar via Docker no host (`sudo bash src/policer/iniciar.sh`) ou diretamente em Python no nó `policer` (`python3 src/policer/policer.py`).
+4. **Monitorização (`monitor` e host):** iniciar o exportador no nó `monitor` e a stack Prometheus/Grafana no host através de `src/monitor/monitor.sh`.
+
+---
 
 ## Arquitetura e Componentes VNF
 
-A cadeia de serviços encontra-se dividida em quatro módulos principais,
-acompanhados por utilitários partilhados de manipulação de pacotes e gestão de
-filas:
+| Módulo / Diretoria | Nó(s) CORE | Papel na Cadeia QoS | Implementação e Ficheiros Principais |
+| --- | --- | --- | --- |
+| `src/classifier/` | `c1`, `c2`, `c3` | Classificação DiffServ | Interceta pacotes TCP/UDP via `NFQUEUE 0` (`app.py`, `tags.py`) e marca os 6 bits DSCP (`EF`, `AF31`, `DF`) preservando os 2 bits ECN. |
+| `src/firewall/` | `firewall` | Controlo de Acessos | Filtra pacotes TCP/UDP/ICMP via `NFQUEUE 0` (`app.py`, `rules.py`), bloqueando P2P interno e portas/destinos não autorizados, mantendo OSPF e diagnóstico ICMP para os servidores. |
+| `src/policer/` | `policer` | Policiamento e Agendamento | Policiamento *Token Bucket* por classe DSCP para UDP/TCP (`NFQUEUE 12` com `--queue-bypass`) e escalonamento `tc` HTB + `pfifo` em `eth1` (`policer.py`, `token_bucket.py`, `Dockerfile`, `iniciar.sh`, `parar.sh`). |
+| `src/monitor/` | `monitor` | Monitorização e Telemetria | Exportador HTTP (`exporter.py`), sonda paralela `iperf3` + `ping -Q` (`probe.py`), processamento (`results.py`), script `monitor.sh` e stack Prometheus/Grafana (`compose.yaml`, `grafana/dashboards/qosi.json`). |
+| `src/utils/` e scripts em `src/` | Todos os nós | Suporte e Gestão `NFQUEUE` | Manipulação de pacotes IPv4 (`src/utils/packets/packet_managment.py`), topologia (`src/tp3.xml`), serviços CORE (`src/custom_services/`) e scripts `src/nfqueue_activate.sh`, `src/nfqueue_deactivate.sh` e `src/check_iptables.sh`. |
 
-| Módulo / Diretório | Nó(s) CORE | Papel na Cadeia QoS | Implementação & Ficheiros Principais |
-|---|---|---|---|
-| `classifier/` | c1, c2, c3 | Classificação e Marcação | Interceta pacotes via NFQUEUE (`app.py`, `tags.py`) e aplica etiquetas de classe com base em endereços IP, protocolos e portas de destino. |
-| `firewall/` | firewall | Controlo de Acessos | Aplica políticas de filtragem (`app.py`, `rules.py`) para permitir fluxos autorizados e bloquear ligações de teste não autorizadas, mantendo tráfego de controlo e diagnóstico. |
-| `policer/` | policer | Policiamento e Agendamento | Contentor Docker (`Dockerfile`, `policer.py`, `token_bucket.py`) que limita o débito por classe de serviço através de Token Bucket, descartando excedentes e registando métricas em CSV/JSON (`resultados/`). |
-| `monitor/` | monitor | Monitorização e Telemetria | Sondas de rede e exportador (`probe.py`, `exporter.py`) integrados com Prometheus (`prometheus/`) e dashboards pré-configurados no Grafana (`grafana/dashboards/qosi.json`). |
-| `utils/` & scripts raiz | Todos os nós | Suporte e Gestão de Filas | Funções auxiliares de pacotes (`utils/packets/packet_managment.py`) e scripts de ativação/diagnóstico (`nfqueue_activate.sh`, `check_iptables.sh`, `listening.sh`). |
-
-**Nota:** para execução das VNFs, deve ser executado o script ``
+---
 
 ## Cenários de Tráfego e Métricas
 
-A avaliação experimental compara o comportamento da rede sem políticas
-(baseline) com a cadeia VNF ativa, recorrendo ao iperf3 em ensaios de 60
-segundos (3 repetições por classe isolada e em simultâneo):
+A avaliação experimental compara o comportamento da rede sem políticas (*baseline*) com a cadeia VNF ativa, em ensaios `iperf3` de 60 segundos (3 repetições por classe isolada e em simultâneo, além de cenários de degradação `tc netem`, sobrecarga de vídeo a 8 Mbit/s e otimização de parâmetros):
 
 ### Classes de Tráfego
 
-- **Voz (VoIP — Porta 5201):** Fluxo UDP de baixa largura de banda
- (\(64\text{ kbit/s}\), payload de \(160\text{ B}\)), prioritário e sensível a
- atraso e jitter.
-- **Vídeo (Video — Porta 5202):** Fluxo UDP de débito constante
- (\(6\text{ Mbit/s}\), payload de \(1200\text{ B}\)).
-- **Dados em Massa (Dados — Porta 5203):** Fluxo TCP best-effort sem limite na
- aplicação, responsável por saturar as ligações.
+- **Voz (VoIP — `10.0.13.20`, porta 5201 UDP/TCP):** fluxo UDP a 64 kbit/s, *payload* de 160 B (~50 pkt/s), marcado como `EF` (DSCP 46 / `0xb8`).
+- **Vídeo (Video — `10.0.11.20`, porta 5202 UDP/TCP):** fluxo UDP a 6 Mbit/s (8 Mbit/s em sobrecarga), *payload* de 1200 B, marcado como `AF31` (DSCP 26 / `0x68`).
+- **Dados em Massa (Dados — `10.0.12.20`, porta 5203 TCP):** fluxo TCP *best-effort* sem limite na aplicação, marcado como `DF` (DSCP 0 / `0x00`).
 
 ### Métricas Recolhidas
 
-- Capacidade vs. Throughput efetivo.
-- Tempo de ida e volta (RTT via ping).
-- Jitter.
-- Taxa de Perda de Pacotes.
+- Débito útil (*throughput*) e utilização das interfaces.
+- Tempo de ida e volta (RTT via `ping -Q` paralelo com o DSCP da classe).
+- *Jitter* (UDP).
+- Taxa de perda de pacotes.
 - Retransmissões TCP.
 
-## Documentação Adicional e Limpeza
+---
 
-Para detalhes específicos de configuração, regras e testes unitários de cada
-VNF, consulte os manuais dedicados nos respetivos diretórios:
+## Documentação Adicional
 
-| Diretório | Documentação |
-|---|---|
-| `classifier/` | `README.md` — Configuração de encaminhamento IPv4 e regras de marcação. |
-| `firewall/` | `README.md` — Regras de filtragem e controlo de acessos. |
-| `policer/` | `README.md` — Parâmetros do Token Bucket, execução em Docker e análise de resultados. |
-| `monitor/` | `README.md` — Configuração da sonda, exportador Prometheus e painéis Grafana. |
+Para detalhes de configuração, regras, execução e testes de cada VNF, consulte os manuais dedicados:
 
-### Terminar a Sessão e Remover Recursos
+| Módulo | Documentação |
+| --- | --- |
+| Classificador | [src/classifier/README.md](src/classifier/README.md) — Regras de marcação DSCP e execução em `c1`–`c3`. |
+| Firewall | [src/firewall/README.md](src/firewall/README.md) — Regras de controlo de acessos, execução e validação. |
+| Policer | [src/policer/README.md](src/policer/README.md) — Parâmetros do *Token Bucket* e `tc` HTB, execução (Docker ou direta) e testes. |
+| Monitor | [src/monitor/README.md](src/monitor/README.md) — Exportador, Prometheus/Grafana, execução de ensaios e testes. |
 
-Para terminar a sessão e remover as regras de interceção e contentores ativos,
-os nodos devem cessar a execução das VNFs, através de SIGKILL e executar o
-script `nfqueue_deactivate.sh`.
+---
+
+## Terminar a Sessão e Limpar Regras
+
+Para encerrar corretamente as VNFs, guardar contadores e remover regras `iptables`/`tc`:
+
+1. Parar os processos do classificador e da firewall com `Ctrl+C` (`SIGINT`) ou `SIGTERM` (evitar `SIGKILL`, para permitir o registo do resumo final e libertação limpa da `NFQUEUE`) e executar `src/nfqueue_deactivate.sh` em `c1`, `c2`, `c3` e `firewall`.
+2. Parar o policer com `sudo bash src/policer/parar.sh` (modo Docker) ou `Ctrl+C` (modo direto), o que remove automaticamente as regras `iptables` e `tc` e exporta os contadores CSV/JSON.
+3. Parar o exportador e a stack Prometheus/Grafana através de `src/monitor/monitor.sh`.
+
+---
 
 ## Autores e Contexto Académico
 
-Projeto desenvolvido no âmbito da Unidade Curricular de Qualidade de Serviço na
-Internet (2026/2027) — Departamento de Informática, Universidade do Minho
-(Grupo 7):
+Projeto desenvolvido no âmbito da Unidade Curricular de **Qualidade de Serviço na Internet** (2026/2027) — Departamento de Informática, Universidade do Minho (**Grupo 7**):
 
-- André Bottari (pg62400)
-- David Figueiredo (pg65402)
-- Diogo Ferreira (pg65406)
+- André Bottari (`pg62400`)
+- David Figueiredo (`pg65402`)
+- Diogo Ferreira (`pg65406`)
 
-Distribuído sob a licença disponível no ficheiro `LICENSE`.
+Distribuído sob a licença disponível em [LICENSE](LICENSE).
